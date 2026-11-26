@@ -1,0 +1,32 @@
+cd ~/pharmacy-inventory
+cat << 'EOF' > Jenkinsfile
+pipeline {
+  agent any
+
+  environment {
+    DOCKER_REPO_APP = 'ahishakiye1/pharmacy-inventory'
+    DOCKER_REPO_DB  = 'ahishakiye1/pharmacy-mysql'
+    IMAGE_TAG       = "build-${BUILD_NUMBER}"
+  }
+
+  stages {
+    stage('Build & Push Images') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+          sh '''
+            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+
+            docker build -t ${DOCKER_REPO_APP}:${IMAGE_TAG} -t ${DOCKER_REPO_APP}:latest .
+            docker push ${DOCKER_REPO_APP}:${IMAGE_TAG}
+            docker push ${DOCKER_REPO_APP}:latest
+
+            docker build -f Dockerfile.db -t ${DOCKER_REPO_DB}:${IMAGE_TAG} -t ${DOCKER_REPO_DB}:latest .
+            docker push ${DOCKER_REPO_DB}:${IMAGE_TAG}
+            docker push ${DOCKER_REPO_DB}:latest
+          '''
+        }
+      }
+    }
+  }
+}
+EOF
