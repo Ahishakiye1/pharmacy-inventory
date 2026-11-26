@@ -1,0 +1,3 @@
+FROM mysql:8.0
+ENV MYSQL_DATABASE=pharmacy_db
+COPY pharmacy_backup.sql /docker-entrypoint-initdb.d/
