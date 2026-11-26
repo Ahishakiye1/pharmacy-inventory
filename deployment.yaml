@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy-inventory-deployment
+  namespace: pharmacy
+  labels:
+    app: pharmacy-inventory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pharmacy-inventory
+  template:
+    metadata:
+      labels:
+        app: pharmacy-inventory
+    spec:
+      containers:
+      - name: pharmacy-inventory
+        image: pharmacy-inventory:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
